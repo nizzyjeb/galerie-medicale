@@ -23,6 +23,8 @@ const statutPaiement = (p) => {
   return { k: 'impayee', l: 'Non payée', bg: '#fee2e2', c: '#991b1b' }
 }
 
+const sansAccent = (v) => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim()
+
 export default function BonsCommande() {
   const { user, isAdmin } = useAuth()
   const [items, setItems] = useState([])
@@ -111,7 +113,12 @@ export default function BonsCommande() {
   const filtres = items
     .filter((b) => filtreStatut === 'tous' ? true : filtreStatut === 'en_cours' ? !['recu', 'annule'].includes(b.statut) : b.statut === filtreStatut)
     .filter((b) => filtrePaiement === 'tous' ? true : statutPaiement(paiements[b.id]).k === filtrePaiement)
-    .filter((b) => !recherche || `${b.numero} ${b.fournisseur_nom} ${b.objet || ''} ${b.numero_bl || ''}`.toLowerCase().includes(recherche.toLowerCase()))
+    .filter((b) => {
+      const mots = sansAccent(recherche).split(' ').filter(Boolean)
+      if (mots.length === 0) return true
+      const texte = sansAccent(`${b.numero} ${b.fournisseur_nom} ${b.client_nom || ''} ${b.objet || ''} ${b.numero_bl || ''}`)
+      return mots.every((m) => texte.includes(m))
+    })
 
   // Synthèse des dettes fournisseurs
   const synthese = Object.values(paiements).reduce((s, p) => {
@@ -161,8 +168,8 @@ export default function BonsCommande() {
           <button key={k} className="btn btn-sm" onClick={() => setFiltrePaiement(k)}
             style={{ background: filtrePaiement === k ? '#334155' : '#fff', color: filtrePaiement === k ? '#fff' : 'var(--gray)', border: '1px solid #e2e8f0' }}>{l}</button>
         ))}
-        <input placeholder="Rechercher n°, fournisseur, B/L…" value={recherche} onChange={(e) => setRecherche(e.target.value)}
-          style={{ marginLeft: 'auto', padding: '6px 10px', borderRadius: 7, border: '1px solid var(--border)', fontSize: 13, minWidth: 220 }} />
+        <input placeholder="Rechercher n°, fournisseur, client, B/L…" value={recherche} onChange={(e) => setRecherche(e.target.value)}
+          style={{ marginLeft: 'auto', padding: '6px 10px', borderRadius: 7, border: '1px solid var(--border)', fontSize: 13, minWidth: 260 }} />
       </div>
 
       <div className="card">
@@ -177,6 +184,7 @@ export default function BonsCommande() {
                 <tr style={{ textAlign: 'left', borderBottom: '2px solid #eef2f5' }}>
                   <th style={{ padding: 10 }}>N°</th>
                   <th style={{ padding: 10 }}>Fournisseur</th>
+                  <th style={{ padding: 10 }}>Client</th>
                   <th style={{ padding: 10 }}>Émission</th>
                   <th style={{ padding: 10 }}>Total</th>
                   <th style={{ padding: 10 }}>Étape</th>
@@ -193,6 +201,7 @@ export default function BonsCommande() {
                     <tr key={b.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                       <td style={{ padding: 10, fontWeight: 700, cursor: 'pointer', color: 'var(--teal)' }} onClick={() => setSuivi(b)}>{b.numero}</td>
                       <td style={{ padding: 10 }}>{b.fournisseur_nom}</td>
+                      <td style={{ padding: 10, color: b.client_nom ? 'inherit' : 'var(--gray)' }}>{b.client_nom || '—'}</td>
                       <td style={{ padding: 10 }}>{fmtDate(b.date_emission)}</td>
                       <td style={{ padding: 10 }}>{fmt(b.total_ttc, b.devise)}</td>
                       <td style={{ padding: 10 }}>

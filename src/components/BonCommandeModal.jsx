@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth.jsx'
 import toast from 'react-hot-toast'
+import ClientPicker from './ClientPicker'
 
 const ligneVide = () => ({ produit_id: null, designation: '', reference: '', quantite: 1, prix_unitaire: '' })
 
@@ -17,7 +18,7 @@ export default function BonCommandeModal({ bon, onClose, onSaved }) {
 
   const [form, setForm] = useState({
     fournisseur_id: '', fournisseur_nom: '', fournisseur_adresse: '',
-    objet: '', date_emission: new Date().toISOString().slice(0, 10),
+    client_nom: '', objet: '', date_emission: new Date().toISOString().slice(0, 10),
     date_livraison_prevue: '', tva_applicable: true, notes: '',
   })
   const [lignes, setLignes] = useState([ligneVide(), ligneVide(), ligneVide()])
@@ -36,6 +37,7 @@ export default function BonCommandeModal({ bon, onClose, onSaved }) {
           fournisseur_id: bon.fournisseur_id || '',
           fournisseur_nom: bon.fournisseur_nom || '',
           fournisseur_adresse: bon.fournisseur_adresse || '',
+          client_nom: bon.client_nom || '',
           objet: bon.objet || '',
           date_emission: bon.date_emission || new Date().toISOString().slice(0, 10),
           date_livraison_prevue: bon.date_livraison_prevue || '',
@@ -110,6 +112,7 @@ export default function BonCommandeModal({ bon, onClose, onSaved }) {
       fournisseur_id: form.fournisseur_id || null,
       fournisseur_nom: form.fournisseur_nom,
       fournisseur_adresse: form.fournisseur_adresse,
+      client_nom: form.client_nom.trim() || null,
       objet: form.objet,
       date_emission: form.date_emission,
       date_livraison_prevue: form.date_livraison_prevue || null,
@@ -194,6 +197,17 @@ export default function BonCommandeModal({ bon, onClose, onSaved }) {
               <input className="input" style={inputStyle} value={form.fournisseur_nom}
                 onChange={e => set('fournisseur_nom', e.target.value)} />
             </div>
+          </div>
+
+          <div style={{ marginBottom: 12 }}>
+            <label style={labelStyle}>Client concerné (facultatif)</label>
+            <ClientPicker
+              value={form.client_nom}
+              onChange={v => set('client_nom', v)}
+              onSelect={c => set('client_nom', c.nom)}
+              placeholder="Pour quel client est cette commande ?"
+            />
+            <div style={{ fontSize: 11, color: 'var(--gray)', marginTop: 3 }}>Usage interne : n'apparaît pas sur le bon envoyé au fournisseur.</div>
           </div>
 
           <div style={{ marginBottom: 12 }}>
