@@ -78,8 +78,8 @@ export default function Factures() {
     setContextMenu({
       x: e.clientX, y: e.clientY,
       items: [
-        { icon: '👁', label: 'Aperçu / Imprimer', action: () => openPreview(f) },
-        { icon: '✏️', label: 'Modifier', action: () => setEditDoc(f) },
+        { icon: '👁', label: isAdmin ? 'Aperçu / Imprimer' : 'Aperçu', action: () => openPreview(f) },
+        ...(isAdmin ? [{ icon: '✏️', label: 'Modifier', action: () => setEditDoc(f) }] : []),
         { icon: '🕘', label: 'Historique (qui / quand)', action: () => setHistDoc(f) },
         // ★ NOUVEAU : Option Valider dans le menu contextuel (admin + non validée)
         ...(isManager && !f.valide ? [
@@ -131,13 +131,13 @@ export default function Factures() {
       </div>
 
       {/* ★ NOUVEAU : Bandeau d'info pour le comptable */}
-      {profile?.role === 'comptable' && (
+      {!isAdmin && (
         <div style={{
           padding: '10px 14px', marginBottom: 16, borderRadius: 8,
           background: '#fff7ed', border: '1px solid #fed7aa', color: '#9a3412',
           fontSize: 13
         }}>
-          ℹ️ Les factures que vous créez doivent être validées par un administrateur ou le gérant pour devenir définitives.
+          ℹ️ Vous pouvez créer des factures, mais leur modification et leur impression sont réservées à l'administrateur.{!isManager && ' Elles doivent aussi être validées par un administrateur ou le gérant pour devenir définitives.'}
         </div>
       )}
 
@@ -179,8 +179,8 @@ export default function Factures() {
                         {f.valide && f.statut !== 'payee' && (
                           <Link className="btn btn-ghost btn-sm" to={`/recettes?facture=${f.id}`} title="Enregistrer un encaissement sur cette facture">💰 Encaisser</Link>
                         )}
-                        {/* Modifier : admin toujours, comptable seulement si non validée */}
-                        {(isManager || !f.valide) && (
+                        {/* Modifier : réservé à l'administrateur */}
+                        {isAdmin && (
                           <button className="btn btn-ghost btn-sm" onClick={() => setEditDoc(f)}>✏️ Modifier</button>
                         )}
                         {/* ★ NOUVEAU : Bouton Valider - admin uniquement, facture non validée */}
@@ -214,7 +214,7 @@ export default function Factures() {
       </div>
 
       {showModal && <FactureModal type="facture" onClose={() => setShowModal(false)} onSaved={fetchFactures} />}
-      {editDoc && <EditFactureModal doc={editDoc} onClose={() => setEditDoc(null)} onSaved={fetchFactures} />}
+      {editDoc && isAdmin && <EditFactureModal doc={editDoc} onClose={() => setEditDoc(null)} onSaved={fetchFactures} />}
       {previewDoc && <PrintDocument doc={previewDoc} type="facture" onClose={() => setPreviewDoc(null)} />}
       {histDoc && <HistoriqueModal doc={histDoc} onClose={() => setHistDoc(null)} />}
       {contextMenu && <ContextMenu x={contextMenu.x} y={contextMenu.y} items={contextMenu.items} onClose={() => setContextMenu(null)} />}

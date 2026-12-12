@@ -1,6 +1,7 @@
 import LOGO_BASE64 from '../lib/logo.js'
 import { fmt, fmtDate, montantEnLettres } from '../lib/utils'
 import { useEffect, useState } from 'react'
+import { useAuth } from '../hooks/useAuth.jsx'
 
 export default function PrintDocument({ doc, type = 'facture', onClose }) {
   useEffect(() => {
@@ -27,7 +28,11 @@ export default function PrintDocument({ doc, type = 'facture', onClose }) {
     lignes.map(l => l.unite || 'Pièce')
   )
 
-  const handlePrint = () => window.print()
+  // Impression d'une FACTURE réservée à l'administrateur (les pro forma restent imprimables)
+  const { isAdmin } = useAuth()
+  const peutImprimer = type !== 'facture' || isAdmin
+
+  const handlePrint = () => { if (peutImprimer) window.print() }
 
   return (
     <>
@@ -298,12 +303,23 @@ export default function PrintDocument({ doc, type = 'facture', onClose }) {
           border-radius: 3px;
         }
       `}</style>
+      {!peutImprimer && (
+        <style>{`
+          @media print {
+            body *, #print-root, #print-root * { visibility: hidden !important; }
+          }
+        `}</style>
+      )}
 
       <div className="preview-overlay">
         <div className="preview-actions no-print">
           <span style={{ fontWeight: 600 }}>Aperçu — {titre} {numero}</span>
           <div>
-            <button onClick={handlePrint}>🖨 Imprimer</button>
+            {peutImprimer ? (
+              <button onClick={handlePrint}>🖨 Imprimer</button>
+            ) : (
+              <span style={{ fontSize: 12, marginRight: 8 }}>🔒 Impression réservée à l'administrateur</span>
+            )}
             <button className="close-btn" onClick={onClose}>Fermer</button>
           </div>
         </div>
