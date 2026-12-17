@@ -78,7 +78,7 @@ export default function Factures() {
     setContextMenu({
       x: e.clientX, y: e.clientY,
       items: [
-        { icon: '👁', label: isAdmin ? 'Aperçu / Imprimer' : 'Aperçu', action: () => openPreview(f) },
+        { icon: '👁', label: (isAdmin || f.valide) ? 'Aperçu / Imprimer' : 'Aperçu', action: () => openPreview(f) },
         ...(isAdmin ? [{ icon: '✏️', label: 'Modifier', action: () => setEditDoc(f) }] : []),
         { icon: '🕘', label: 'Historique (qui / quand)', action: () => setHistDoc(f) },
         // ★ NOUVEAU : Option Valider dans le menu contextuel (admin + non validée)
@@ -137,7 +137,7 @@ export default function Factures() {
           background: '#fff7ed', border: '1px solid #fed7aa', color: '#9a3412',
           fontSize: 13
         }}>
-          ℹ️ Vous pouvez créer des factures, mais leur modification et leur impression sont réservées à l'administrateur.{!isManager && ' Elles doivent aussi être validées par un administrateur ou le gérant pour devenir définitives.'}
+          ℹ️ Vous pouvez créer des factures. Leur modification est réservée à l'administrateur, et leur impression devient possible pour tous une fois la facture validée.{!isManager && ' La validation est faite par un administrateur ou le gérant.'}
         </div>
       )}
 

@@ -28,9 +28,10 @@ export default function PrintDocument({ doc, type = 'facture', onClose }) {
     lignes.map(l => l.unite || 'Pièce')
   )
 
-  // Impression d'une FACTURE réservée à l'administrateur (les pro forma restent imprimables)
+  // Impression d'une FACTURE : l'administrateur à tout moment, les autres profils une fois la facture validée
+  // (les pro forma restent imprimables par tous)
   const { isAdmin } = useAuth()
-  const peutImprimer = type !== 'facture' || isAdmin
+  const peutImprimer = type !== 'facture' || isAdmin || doc?.valide === true
 
   const handlePrint = () => { if (peutImprimer) window.print() }
 
@@ -318,7 +319,7 @@ export default function PrintDocument({ doc, type = 'facture', onClose }) {
             {peutImprimer ? (
               <button onClick={handlePrint}>🖨 Imprimer</button>
             ) : (
-              <span style={{ fontSize: 12, marginRight: 8 }}>🔒 Impression réservée à l'administrateur</span>
+              <span style={{ fontSize: 12, marginRight: 8 }}>🔒 Impression possible après validation de la facture</span>
             )}
             <button className="close-btn" onClick={onClose}>Fermer</button>
           </div>
